@@ -29,6 +29,7 @@
         <property name="idMerchantRelationship" type="int"/>
         <property name="name" type="string"/>
         <property name="ownerCompanyBusinessUnit" type="CompanyBusinessUnit"/>
+        <property name="fkMerchant" type="int"/>
     </transfer>
 
     <transfer name="MerchantRelationshipCollection">

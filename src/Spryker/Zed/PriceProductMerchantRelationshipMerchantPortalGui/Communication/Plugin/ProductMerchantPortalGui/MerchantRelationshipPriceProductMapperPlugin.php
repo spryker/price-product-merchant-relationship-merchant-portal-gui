@@ -45,6 +45,7 @@ class MerchantRelationshipPriceProductMapperPlugin extends AbstractPlugin implem
 
     /**
      * {@inheritDoc}
+     * - Throws `NotFoundHttpException` when `idMerchantRelationship` does not belong to the current merchant.
      * - Maps merchant relationship data to `PriceProductTransfer` transfer object.
      *
      * @api
@@ -65,6 +66,7 @@ class MerchantRelationshipPriceProductMapperPlugin extends AbstractPlugin implem
 
     /**
      * {@inheritDoc}
+     * - Throws `NotFoundHttpException` when `idMerchantRelationship` does not belong to the current merchant.
      * - Maps merchant relationship price table data to price product transfer.
      *
      * @api
@@ -85,6 +87,7 @@ class MerchantRelationshipPriceProductMapperPlugin extends AbstractPlugin implem
 
     /**
      * {@inheritDoc}
+     * - Throws `NotFoundHttpException` when `idMerchantRelationship` does not belong to the current merchant.
      * - Maps request data to `PriceProductCriteriaTransfer` transfer object.
      *
      * @api

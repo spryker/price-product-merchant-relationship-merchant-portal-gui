@@ -8,6 +8,8 @@
 namespace Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication;
 
 use Spryker\Zed\Kernel\Communication\AbstractCommunicationFactory;
+use Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication\Checker\MerchantRelationshipOwnershipChecker;
+use Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication\Checker\MerchantRelationshipOwnershipCheckerInterface;
 use Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication\Expander\PriceProductAbstractTableConfigurationExpander;
 use Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication\Expander\PriceProductAbstractTableConfigurationExpanderInterface;
 use Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication\Expander\PriceProductConcreteTableConfigurationExpander;
@@ -53,6 +55,15 @@ class PriceProductMerchantRelationshipMerchantPortalGuiCommunicationFactory exte
     {
         return new MerchantRelationshipPriceProductMapper(
             $this->createMerchantRelationshipReader(),
+            $this->createMerchantRelationshipOwnershipChecker(),
+        );
+    }
+
+    public function createMerchantRelationshipOwnershipChecker(): MerchantRelationshipOwnershipCheckerInterface
+    {
+        return new MerchantRelationshipOwnershipChecker(
+            $this->getMerchantUserFacade(),
+            $this->getMerchantRelationshipFacade(),
         );
     }
 

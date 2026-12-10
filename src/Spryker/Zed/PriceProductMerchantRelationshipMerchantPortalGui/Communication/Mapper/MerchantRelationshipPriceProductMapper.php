@@ -13,6 +13,7 @@ use Generated\Shared\Transfer\PriceProductCriteriaTransfer;
 use Generated\Shared\Transfer\PriceProductDimensionTransfer;
 use Generated\Shared\Transfer\PriceProductTableViewTransfer;
 use Generated\Shared\Transfer\PriceProductTransfer;
+use Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication\Checker\MerchantRelationshipOwnershipCheckerInterface;
 use Spryker\Zed\PriceProductMerchantRelationshipMerchantPortalGui\Communication\Reader\MerchantRelationshipReaderInterface;
 
 class MerchantRelationshipPriceProductMapper implements MerchantRelationshipPriceProductMapperInterface
@@ -41,9 +42,14 @@ class MerchantRelationshipPriceProductMapper implements MerchantRelationshipPric
      */
     protected $merchantRelationshipReader;
 
-    public function __construct(MerchantRelationshipReaderInterface $merchantRelationshipReader)
-    {
+    protected MerchantRelationshipOwnershipCheckerInterface $merchantRelationshipOwnershipChecker;
+
+    public function __construct(
+        MerchantRelationshipReaderInterface $merchantRelationshipReader,
+        MerchantRelationshipOwnershipCheckerInterface $merchantRelationshipOwnershipChecker
+    ) {
         $this->merchantRelationshipReader = $merchantRelationshipReader;
+        $this->merchantRelationshipOwnershipChecker = $merchantRelationshipOwnershipChecker;
     }
 
     public function mapPriceProductTransferToPriceProductTableViewTransfer(
@@ -66,9 +72,6 @@ class MerchantRelationshipPriceProductMapper implements MerchantRelationshipPric
 
     /**
      * @param array<string, mixed> $data
-     * @param \Generated\Shared\Transfer\PriceProductTransfer $priceProductTransfer
-     *
-     * @return \Generated\Shared\Transfer\PriceProductTransfer
      */
     public function mapRequestDataToPriceProductTransfer(
         array $data,
@@ -87,6 +90,8 @@ class MerchantRelationshipPriceProductMapper implements MerchantRelationshipPric
             return $priceProductTransfer;
         }
 
+        $this->merchantRelationshipOwnershipChecker->assertMerchantRelationshipOwnedByCurrentMerchant((int)$data[PriceProductTableViewTransfer::ID_MERCHANT_RELATIONSHIP]);
+
         $priceProductTransfer->getPriceDimensionOrFail()
             ->setType(static::PRICE_DIMENSION_MERCHANT_RELATIONSHIP)
             ->setIdMerchantRelationship($data[PriceProductTableViewTransfer::ID_MERCHANT_RELATIONSHIP]);
@@ -96,14 +101,15 @@ class MerchantRelationshipPriceProductMapper implements MerchantRelationshipPric
 
     /**
      * @param array<string, mixed> $data
-     * @param \Generated\Shared\Transfer\PriceProductTransfer $priceProductTransfer
-     *
-     * @return \Generated\Shared\Transfer\PriceProductTransfer
      */
     public function mapTableDataToPriceProductTransfer(
         array $data,
         PriceProductTransfer $priceProductTransfer
     ): PriceProductTransfer {
+        if ($data[PriceProductTableViewTransfer::ID_MERCHANT_RELATIONSHIP]) {
+            $this->merchantRelationshipOwnershipChecker->assertMerchantRelationshipOwnedByCurrentMerchant((int)$data[PriceProductTableViewTransfer::ID_MERCHANT_RELATIONSHIP]);
+        }
+
         $priceProductTransfer->setPriceDimension(
             (new PriceProductDimensionTransfer())
                 ->setIdMerchantRelationship($data[PriceProductTableViewTransfer::ID_MERCHANT_RELATIONSHIP])
@@ -119,15 +125,14 @@ class MerchantRelationshipPriceProductMapper implements MerchantRelationshipPric
 
     /**
      * @param array<string, mixed> $data
-     * @param \Generated\Shared\Transfer\PriceProductCriteriaTransfer $priceProductCriteriaTransfer
-     *
-     * @return \Generated\Shared\Transfer\PriceProductCriteriaTransfer
      */
     public function mapRequestDataToPriceProductCriteriaTransfer(
         array $data,
         PriceProductCriteriaTransfer $priceProductCriteriaTransfer
     ): PriceProductCriteriaTransfer {
         if (isset($data[MerchantRelationshipTransfer::ID_MERCHANT_RELATIONSHIP]) && $data[MerchantRelationshipTransfer::ID_MERCHANT_RELATIONSHIP]) {
+            $this->merchantRelationshipOwnershipChecker->assertMerchantRelationshipOwnedByCurrentMerchant((int)$data[MerchantRelationshipTransfer::ID_MERCHANT_RELATIONSHIP]);
+
             return $priceProductCriteriaTransfer->setPriceDimension(
                 (new PriceProductDimensionTransfer())
                     ->setIdMerchantRelationship((int)$data[MerchantRelationshipTransfer::ID_MERCHANT_RELATIONSHIP])
@@ -142,9 +147,6 @@ class MerchantRelationshipPriceProductMapper implements MerchantRelationshipPric
 
     /**
      * @param array<\Generated\Shared\Transfer\PriceProductTransfer> $priceProductTransfers
-     * @param \Generated\Shared\Transfer\PriceProductCollectionDeleteCriteriaTransfer $priceProductCollectionDeleteCriteriaTransfer
-     *
-     * @return \Generated\Shared\Transfer\PriceProductCollectionDeleteCriteriaTransfer
      */
     public function mapPriceProductTransfersToPriceProductCollectionDeleteCriteriaTransfer(
         array $priceProductTransfers,
